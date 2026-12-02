@@ -1,0 +1,35 @@
+---
+import PatternForm from "../components/account/PatternForm.svelte";
+import SubLayout from "../layouts/SubLayout.astro";
+import { getAllPatterns } from "../lib/patterns";
+
+const myPatterns = await getAllPatterns();
+
+export const prerender = false;
+
+const BASE_URL = "https://strudel.cc/";
+const baseNoTrailing = BASE_URL.endsWith("/")
+  ? BASE_URL.slice(0, -1)
+  : BASE_URL;
+
+const { user } = Astro.locals;
+---
+
+<SubLayout title="patterns">
+  {Object.keys(myPatterns).length === 0 && <div>no patterns yet</div>}
+
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mb-2 select-none">
+    {myPatterns.map((pattern) => (
+      <a
+        class="relative bg-surface border border-primary aspect-square place-content-center text-center"
+        href={`${baseNoTrailing}/#${btoa(pattern.pattern as string)}`}
+        target="_blank"
+      >
+        <span class="italic text-xl">{pattern.title}</span>
+        <br />
+        <span>by {pattern.userName}</span>
+      </a>
+    ))}
+  </div>
+  {Boolean(user) && <PatternForm client:load />}
+</SubLayout>
