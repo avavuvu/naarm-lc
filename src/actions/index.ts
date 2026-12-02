@@ -3,7 +3,7 @@ import { z } from "astro/zod";
 import { and, eq, isNull } from "drizzle-orm";
 import { db, type Tx } from "../lib/db";
 import { doorwayState, isDoorbellOpen, isFull, lockEvent, rsvpTo, type RsvpResult } from "../lib/events";
-import { event, guest, rsvp } from "../lib/schema";
+import { event, guest, rsvp, pattern } from "../lib/schema";
 import { fromMelbourne } from "../lib/time";
 
 function requireUser(context: ActionAPIContext) {
@@ -85,6 +85,8 @@ async function findRsvp(tx: Tx, eventId: number, userId: string) {
         .where(isRsvp(eventId, userId));
     return found ?? null;
 }
+
+const strudelPatternProps = z.object({ title: z.string(), pattern: z.string() });
 
 export const server = {
     events: {
@@ -224,4 +226,13 @@ export const server = {
             },
         }),
     },
+    patterns: {
+        create: defineAction({
+            input: strudelPatternProps,
+            handler: async (input, context) => {
+                const user = requireUser(context);
+                await db.insert(pattern).values({ userId: user.id, title: input.title, pattern: input.pattern })
+            }
+        })
+    }
 };

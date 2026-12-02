@@ -7,10 +7,10 @@ export const tools = [
     alt: "UI for the group generator",
   },
   {
-    name: "Swatch",
-    description: "A swatch of Strudel patterns made by us",
-    href: "/swatch",
-    img: "",
-    alt: "A grid of Strudel patterns",
+    name: "Patterns",
+    description: "A list of Strudel patterns made by us",
+    href: "/patterns",
+    img: "/tools/strudel.png",
+    alt: "Strudel logo",
   },
 ];
